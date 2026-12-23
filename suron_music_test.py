@@ -48,23 +48,57 @@ def find_urls(obj):
     return found
 
 urls = list(dict.fromkeys(find_urls(data)))
-job_id = data.get("job_id") if isinstance(data, dict) else None
-if not urls and job_id:
-    print("Async job:", job_id, "- polling status")
-    for i in range(60):
-        time.sleep(20)
-        s = requests.get(f"{BASE}/v1/status/{job_id}/", headers=headers, timeout=60)
+
+# Free.ai returns an async job with a poll_url (for example:
+# /api/v1/jobs/<job-id>/). Follow that exact URL; do not guess a status endpoint.
+if not urls and isinstance(data, dict) and data.get("job_id"):
+    poll_url = data.get("poll_url")
+    if not poll_url:
+        print("Async job returned without poll_url; saved response for inspection.")
+        sys.exit(1)
+
+    status_url = requests.compat.urljoin(BASE + "/", poll_url)
+    print("Async job:", data["job_id"])
+    print("Polling:", status_url)
+
+    for i in range(90):
+        time.sleep(10)
+        s = requests.get(status_url, headers={"Authorization": f"Bearer {KEY}"}, timeout=60)
+        print("Poll HTTP:", s.status_code)
         try:
             status = s.json()
         except Exception:
             print("Status response not JSON:", s.text[:1000])
-            break
-        (OUT / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+            continue
+
+        (OUT / "status.json").write_text(
+            json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         urls = list(dict.fromkeys(find_urls(status)))
-        state = str(status.get("status","")).lower()
-        print("Poll", i+1, "status:", state or "unknown")
-        if urls or state in {"failed","error","cancelled"}:
+
+        # Status may be nested under job/data/result.
+        states = []
+        def collect_states(obj):
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    if k.lower() in {"status", "state"} and isinstance(v, str):
+                        states.append(v.lower())
+                    collect_states(v)
+            elif isinstance(obj, list):
+                for v in obj:
+                    collect_states(v)
+        collect_states(status)
+        state = ", ".join(dict.fromkeys(states)) if states else "unknown"
+        print("Poll", i + 1, "status:", state)
+
+        if urls:
             break
+        if any(x in {"failed", "error", "cancelled", "canceled"} for x in states):
+            print("Music generation job failed:", json.dumps(status, ensure_ascii=False)[:2500])
+            sys.exit(1)
+        if s.status_code >= 400:
+            print("Polling API error:", s.text[:1500])
+            sys.exit(1)
 
 if not urls:
     print("No audio URL field found. Response saved for schema inspection.")
