@@ -1,0 +1,35 @@
+name: Suron Ka Safar - Music API Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-music-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependency
+        run: pip install requests
+
+      - name: Generate one test song (no YouTube upload)
+        env:
+          FREE_AI_API_KEY: ${{ secrets.FREE_AI_API_KEY }}
+        run: python suron_music_test.py
+
+      - name: Save test result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suron-music-api-test
+          path: music_test/
+          retention-days: 3
+          if-no-files-found: warn
