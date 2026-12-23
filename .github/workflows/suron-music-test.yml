@@ -1,4 +1,4 @@
-name: Suron Ka Safar - Music API Test
+name: Suron Ka Safar - Female Vocal 5 Minute Test
 
 on:
   workflow_dispatch:
@@ -7,29 +7,23 @@ permissions:
   contents: read
 
 jobs:
-  test-music-api:
+  generate-test-song:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install dependency
         run: pip install requests
-
-      - name: Generate one test song (no YouTube upload)
-        env:
-          FREE_AI_API_KEY: ${{ secrets.FREE_AI_API_KEY }}
+      - name: Generate 5-minute female vocal test (no upload)
         run: python suron_music_test.py
-
-      - name: Save test result
+      - name: Upload MP3 test artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: suron-music-api-test
+          name: suron-female-5min-test
           path: music_test/
           retention-days: 3
           if-no-files-found: warn
