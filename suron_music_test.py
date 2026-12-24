@@ -1,4 +1,4 @@
-import json, os, shutil, sys, time
+import json, os, re, shutil, sys, time
 from pathlib import Path
 import requests
 from gradio_client import Client
@@ -10,14 +10,10 @@ OUT.mkdir(exist_ok=True)
 # User-provided test lyrics already stored in this repository.
 from pathlib import Path
 SOURCE = Path(__file__).read_text(encoding="utf-8")
-start = SOURCE.find('LYRICS = """')
-if start < 0:
-    raise RuntimeError("LYRICS block is missing from this script.")
-start += len('LYRICS = """')
-end = SOURCE.find('"""', start)
-if end < 0:
-    raise RuntimeError("LYRICS block is not closed.")
-LYRICS = SOURCE[start:end].strip()
+match = re.search(r'^LYRICS = """(.*?)"""', SOURCE, flags=re.S | re.M)
+if not match:
+    raise RuntimeError("LYRICS block is missing or not closed.")
+LYRICS = match.group(1).strip()
 
 CAPTION = (
     "Classic Hindi romantic film song, expressive solo female lead singer "
