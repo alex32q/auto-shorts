@@ -7,13 +7,41 @@ SPACE = "ACE-Music/Ace-Step-v1.5"
 OUT = Path("music_test")
 OUT.mkdir(exist_ok=True)
 
-# User-provided test lyrics already stored in this repository.
-from pathlib import Path
-SOURCE = Path(__file__).read_text(encoding="utf-8")
-match = re.search(r'^LYRICS = """(.*?)"""', SOURCE, flags=re.S | re.M)
-if not match:
-    raise RuntimeError("LYRICS block is missing or not closed.")
-LYRICS = match.group(1).strip()
+LYRICS = """[Intro]
+हे हे हे, आ हां हां हां
+
+[मुखड़ा]
+मेरे महबूब क़यामत होगी
+आज रुसवा तेरी गलियों में मोहब्बत होगी
+मेरी नज़रें तो गिला करती हैं
+तेरे दिल को भी सनम तुझसे शिकायत होगी
+मेरे महबूब
+
+[अंतरा 1]
+तेरी गली मैं आता सनम
+नगमा वफ़ा का गाता सनम
+तुझसे सुना ना जाता सनम
+फिर आज इधर आया हूँ मगर
+ये कहने मैं दीवाना
+ख़त्म बस आज ये वहशत होगी
+आज रुसवा तेरी गलियों में मोहब्बत होगी
+मेरे महबूब
+
+[अंतरा 2]
+मेरी तरह तू आहें भरे
+तू भी किसी से प्यार करे
+और रहे वो तुझसे परे
+तूने ओ सनम ढायें हैं सितम
+तो ये तू भूल न जाना
+के ना तुझपे भी इनायत होगी
+आज रुसवा तेरी गलियों में मोहब्बत होगी
+
+[मुखड़ा दोहराव]
+मेरे महबूब क़यामत होगी
+आज रुसवा तेरी गलियों में मोहब्बत होगी
+मेरी नज़रें तो गिला करती हैं
+तेरे दिल को भी सनम तुझसे शिकायत होगी
+मेरे महबूब"""
 
 CAPTION = (
     "Classic Hindi romantic film song, expressive solo female lead singer "
