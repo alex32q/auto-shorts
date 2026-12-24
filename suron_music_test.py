@@ -138,7 +138,7 @@ if not token:
     raise RuntimeError("HF_TOKEN secret is missing. Add it in GitHub Actions secrets.")
 
 print("Connecting to official ACE-Step Gradio Space...")
-client = Client(SPACE, hf_token=token, verbose=False)
+client = Client(SPACE, token=token, verbose=False)
 api = client.view_api(return_format="dict", print_info=False)
 save_json("api_schema.json", api)
 
