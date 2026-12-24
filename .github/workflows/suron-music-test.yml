@@ -15,9 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependency
-        run: pip install requests
+      - name: Install dependencies
+        run: pip install requests gradio-client
       - name: Generate 5-minute female vocal test (no upload)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python suron_music_test.py
       - name: Upload MP3 test artifact
         if: always()
