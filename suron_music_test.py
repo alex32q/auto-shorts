@@ -174,17 +174,43 @@ if not info:
     raise RuntimeError("Gradio API schema does not contain /generation_wrapper.")
 params = info.get("parameters") or []
 input_ids = generation_dep.get("inputs") or []
-if len(params) != len(input_ids):
+# Gradio dependency inputs can include internal State components which are
+# not exposed as callable API parameters. Exclude those before positional mapping.
+visible_input_ids = [
+    component_id for component_id in input_ids
+    if (components.get(component_id, {}).get("type") or "").lower() != "state"
+]
+if len(params) != len(visible_input_ids):
     save_json("generation_config_debug.json", {
         "api_parameter_count": len(params),
         "config_input_count": len(input_ids),
-        "input_ids": input_ids
+        "non_state_input_count": len(visible_input_ids),
+        "inputs": [
+            {
+                "id": component_id,
+                "type": components.get(component_id, {}).get("type"),
+                "label": (components.get(component_id, {}).get("props") or {}).get("label"),
+                "info": (components.get(component_id, {}).get("props") or {}).get("info")
+            }
+            for component_id in input_ids
+        ],
+        "api_parameters": [
+            {
+                "name": p.get("parameter_name"),
+                "label": p.get("label"),
+                "component": p.get("component")
+            }
+            for p in params
+        ]
     })
-    raise RuntimeError("Generation endpoint parameter count does not match Gradio config.")
+    raise RuntimeError(
+        "Could not align API parameters after excluding Gradio State inputs; "
+        "see generation_config_debug.json."
+    )
 
 kwargs = {}
 mapping = []
-for index, (p, component_id) in enumerate(zip(params, input_ids)):
+for index, (p, component_id) in enumerate(zip(params, visible_input_ids)):
     component = components.get(component_id, {})
     props = component.get("props") or {}
     label = props.get("label") or props.get("info") or p.get("parameter_name") or f"input_{index}"
