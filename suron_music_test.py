@@ -142,41 +142,77 @@ client = Client(SPACE, token=token, verbose=False)
 api = client.view_api(return_format="dict", print_info=False)
 save_json("api_schema.json", api)
 
-candidates = []
-for api_name, info in (api.get("named_endpoints") or {}).items():
-    params = info.get("parameters") or []
-    labels = [norm(p.get("parameter_name") or p.get("label") or "") for p in params]
-    returns = [str(r.get("component", "")).lower() for r in info.get("returns") or []]
-    has_lyrics = any("lyrics" in x for x in labels)
-    has_caption = any("caption" in x or x in ("prompt", "description") for x in labels)
-    has_duration = any("duration" in x for x in labels)
-    has_audio_output = any("audio" in x for x in returns) or any("file" in x for x in returns)
-    if has_lyrics and has_caption and has_duration and has_audio_output:
-        candidates.append((api_name, info))
+# The Space exposes one large wrapper endpoint with generic param_N names.
+# Recover each parameter's real UI label from Gradio's /config dependency inputs.
+space_url = "https://ace-music-ace-step-v1-5.hf.space"
+config_response = requests.get(
+    space_url + "/config",
+    headers={"Authorization": f"Bearer {token}"},
+    timeout=60
+)
+config_response.raise_for_status()
+gradio_config = config_response.json()
+components = {
+    item.get("id"): item
+    for item in gradio_config.get("components", [])
+    if isinstance(item, dict) and item.get("id") is not None
+}
+deps = gradio_config.get("dependencies", [])
+generation_dep = next(
+    (d for d in deps if str(d.get("api_name", "")).lstrip("/") == "generation_wrapper"),
+    None
+)
+if not generation_dep:
+    save_json("generation_config_debug.json", {
+        "dependency_api_names": [d.get("api_name") for d in deps]
+    })
+    raise RuntimeError("Could not map /generation_wrapper inputs from Gradio /config.")
 
-if len(candidates) != 1:
-    summary = {
-        "matching_endpoint_count": len(candidates),
-        "available_named_endpoints": {
-            k: [p.get("parameter_name") or p.get("label") for p in (v.get("parameters") or [])]
-            for k, v in (api.get("named_endpoints") or {}).items()
-        }
-    }
-    save_json("endpoint_discovery.json", summary)
-    raise RuntimeError(
-        "Could not identify exactly one text-to-music endpoint safely. "
-        "See endpoint_discovery.json in the workflow artifact."
-    )
-
-api_name, info = candidates[0]
-print("Discovered generation endpoint:", api_name)
+api_name = "/generation_wrapper"
+info = (api.get("named_endpoints") or {}).get(api_name)
+if not info:
+    raise RuntimeError("Gradio API schema does not contain /generation_wrapper.")
 params = info.get("parameters") or []
+input_ids = generation_dep.get("inputs") or []
+if len(params) != len(input_ids):
+    save_json("generation_config_debug.json", {
+        "api_parameter_count": len(params),
+        "config_input_count": len(input_ids),
+        "input_ids": input_ids
+    })
+    raise RuntimeError("Generation endpoint parameter count does not match Gradio config.")
+
 kwargs = {}
-for p in params:
-    key = p.get("parameter_name")
+mapping = []
+for index, (p, component_id) in enumerate(zip(params, input_ids)):
+    component = components.get(component_id, {})
+    props = component.get("props") or {}
+    label = props.get("label") or props.get("info") or p.get("parameter_name") or f"input_{index}"
+    enriched = dict(p)
+    enriched["parameter_name"] = label
+    enriched["label"] = label
+    enriched["component"] = component.get("type") or p.get("component")
+    if "value" in props and not enriched.get("parameter_has_default"):
+        enriched["parameter_has_default"] = True
+        enriched["parameter_default"] = props.get("value")
+    key = p.get("parameter_name") or p.get("label")
     if not key:
-        continue
-    kwargs[key] = value_for(p)
+        raise RuntimeError(f"Missing Gradio API parameter name at position {index}.")
+    kwargs[key] = value_for(enriched)
+    mapping.append({
+        "position": index,
+        "api_parameter": key,
+        "ui_label": label,
+        "component_type": component.get("type"),
+        "selected_value": kwargs[key] if not isinstance(kwargs[key], str) else (
+            "[lyrics]" if "lyric" in norm(label) else
+            "[caption]" if "caption" in norm(label) else kwargs[key]
+        )
+    })
+
+save_json("generation_input_mapping.json", mapping)
+print("Using verified generation endpoint:", api_name)
+print("Mapped", len(kwargs), "inputs from Gradio component labels.")
 save_json("selected_request_summary.json", {
     "api_name": api_name,
     "parameter_names": list(kwargs.keys()),
