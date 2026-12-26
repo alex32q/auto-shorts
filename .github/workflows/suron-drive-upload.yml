@@ -28,9 +28,9 @@ jobs:
           pip install google-api-python-client google-auth pillow
       - name: Read Drive folder and upload new songs
         env:
-          SURON_YOUTUBE_CLIENT_ID: \${{ secrets.SURON_YOUTUBE_CLIENT_ID }}
-          SURON_YOUTUBE_CLIENT_SECRET: \${{ secrets.SURON_YOUTUBE_CLIENT_SECRET }}
-          SURON_YOUTUBE_REFRESH_TOKEN: \${{ secrets.SURON_YOUTUBE_REFRESH_TOKEN }}
+          SURON_YOUTUBE_CLIENT_ID: \${{ secrets.SOULFUL_SUR_CLIENT_ID }}
+          SURON_YOUTUBE_CLIENT_SECRET: \${{ secrets.SOULFUL_SUR_CLIENT_SECRET }}
+          SURON_YOUTUBE_REFRESH_TOKEN: \${{ secrets.SOULFUL_SUR_REFRESH_TOKEN }}
         run: python suron_drive_upload.py
       - name: Save uploaded-song history
         if: always()
