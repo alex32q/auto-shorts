@@ -28,9 +28,9 @@ jobs:
           pip install google-api-python-client google-auth pillow
       - name: Read Drive folder and upload new songs
         env:
-          SOULFUL_SUR_CLIENT_ID: \${{ secrets.SOULFUL_SUR_CLIENT_ID }}
-          SOULFUL_SUR_CLIENT_SECRET: \${{ secrets.SOULFUL_SUR_CLIENT_SECRET }}
-          SOULFUL_SUR_REFRESH_TOKEN: \${{ secrets.SOULFUL_SUR_REFRESH_TOKEN }}
+          MERIDHUN_CLIENT_ID: ${{ secrets.MERIDHUN_CLIENT_ID }}
+          MERIDHUN_CLIENT_SECRET: ${{ secrets.MERIDHUN_CLIENT_SECRET }}
+          MERIDHUN_REFRESH_TOKEN: ${{ secrets.MERIDHUN_REFRESH_TOKEN }}
         run: python suron_drive_upload.py
       - name: Save uploaded-song history
         if: always()
