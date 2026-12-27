@@ -16,29 +16,28 @@ SCOPES = [
 ]
 
 def creds():
-    required = ["MERIDHUN_CLIENT_ID", "MERIDHUN_CLIENT_SECRET", "MERIDHUN_REFRESH_TOKEN"]
+    required = ["YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"]
     missing = [k for k in required if not os.getenv(k)]
     if missing:
         raise RuntimeError("Missing GitHub Secrets: " + ", ".join(missing))
     return Credentials(
         None,
-        refresh_token=os.environ["MERIDHUN_REFRESH_TOKEN"],
+        refresh_token=os.environ["YT_REFRESH_TOKEN"],
         token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["MERIDHUN_CLIENT_ID"],
-        client_secret=os.environ["MERIDHUN_CLIENT_SECRET"],
+        client_id=os.environ["YT_CLIENT_ID"],
+        client_secret=os.environ["YT_CLIENT_SECRET"],
         scopes=SCOPES,
     )
 
 def safe_title(filename):
-    name = re.sub(r"\.(mp3|m4a|wav|flac|ogg)$", "", filename, flags=re.I)
-    name = re.sub(r"[_\-]+", " ", name)
-    name = re.sub(r"\s+", " ", name).strip()
+    name = re.sub(r"\\.(mp3|m4a|wav|flac|ogg)$", "", filename, flags=re.I)
+    name = re.sub(r"[_\\-]+", " ", name)
+    name = re.sub(r"\\s+", " ", name).strip()
     return name[:95] or "Suron Ka Safar - Original Music"
 
 def make_thumbnail(title, path):
     img = Image.new("RGB", (1280, 720), (20, 20, 38))
     d = ImageDraw.Draw(img)
-    # simple cinematic equalizer artwork, generated locally
     for i in range(42):
         x = 55 + i * 28
         h = 70 + ((i * 37) % 210)
@@ -76,7 +75,6 @@ def main():
     candidates = [f for f in files if f["name"].lower().endswith((".mp3",".m4a",".wav",".flac",".ogg")) and f["id"] not in done]
     print(f"Found {len(candidates)} new audio file(s).")
     for f in candidates:
-        # Only upload audio files; originals remain untouched in Drive.
         audio = WORK / f["id"]
         request = drive.files().get_media(fileId=f["id"])
         with io.FileIO(audio, "wb") as fh:
@@ -96,7 +94,7 @@ def main():
         body = {
             "snippet": {
                 "title": title[:100],
-                "description": f"{title}\n\nPresented by Suron Ka Safar.\n\n#SuronKaSafar #Music",
+                "description": f"{title}\\n\\nPresented by Suron Ka Safar.\\n\\n#SuronKaSafar #Music",
                 "tags": ["Suron Ka Safar", "music", "song"],
                 "categoryId": "10"
             },
