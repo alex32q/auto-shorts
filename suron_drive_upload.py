@@ -30,9 +30,9 @@ def creds():
     )
 
 def safe_title(filename):
-    name = re.sub(r"\\.(mp3|m4a|wav|flac|ogg)$", "", filename, flags=re.I)
-    name = re.sub(r"[_\\-]+", " ", name)
-    name = re.sub(r"\\s+", " ", name).strip()
+    name = re.sub(r"\.(mp3|m4a|wav|flac|ogg)$", "", filename, flags=re.I)
+    name = re.sub(r"[_\-]+", " ", name)
+    name = re.sub(r"\s+", " ", name).strip()
     return name[:95] or "Suron Ka Safar - Original Music"
 
 def make_thumbnail(title, path):
@@ -94,7 +94,7 @@ def main():
         body = {
             "snippet": {
                 "title": title[:100],
-                "description": f"{title}\\n\\nPresented by Suron Ka Safar.\\n\\n#SuronKaSafar #Music",
+                "description": f"{title}\n\nPresented by Suron Ka Safar.\n\n#SuronKaSafar #Music",
                 "tags": ["Suron Ka Safar", "music", "song"],
                 "categoryId": "10"
             },
