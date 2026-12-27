@@ -16,16 +16,16 @@ SCOPES = [
 ]
 
 def creds():
-    required = ["SOULFUL_SUR_CLIENT_ID", "SOULFUL_SUR_CLIENT_SECRET", "SOULFUL_SUR_REFRESH_TOKEN"]
+    required = ["MERIDHUN_CLIENT_ID", "MERIDHUN_CLIENT_SECRET", "MERIDHUN_REFRESH_TOKEN"]
     missing = [k for k in required if not os.getenv(k)]
     if missing:
         raise RuntimeError("Missing GitHub Secrets: " + ", ".join(missing))
     return Credentials(
         None,
-        refresh_token=os.environ["SOULFUL_SUR_REFRESH_TOKEN"],
+        refresh_token=os.environ["MERIDHUN_REFRESH_TOKEN"],
         token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["SOULFUL_SUR_CLIENT_ID"],
-        client_secret=os.environ["SOULFUL_SUR_CLIENT_SECRET"],
+        client_id=os.environ["MERIDHUN_CLIENT_ID"],
+        client_secret=os.environ["MERIDHUN_CLIENT_SECRET"],
         scopes=SCOPES,
     )
 
