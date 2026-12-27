@@ -28,9 +28,9 @@ jobs:
           pip install google-api-python-client google-auth pillow
       - name: Read Drive folder and upload new songs
         env:
-          MERIDHUN_CLIENT_ID: ${{ secrets.MERIDHUN_CLIENT_ID }}
-          MERIDHUN_CLIENT_SECRET: ${{ secrets.MERIDHUN_CLIENT_SECRET }}
-          MERIDHUN_REFRESH_TOKEN: ${{ secrets.MERIDHUN_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python suron_drive_upload.py
       - name: Save uploaded-song history
         if: always()
