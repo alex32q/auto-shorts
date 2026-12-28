@@ -6,7 +6,7 @@ from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
 from PIL import Image, ImageDraw, ImageFont
 import io
 
-FOLDER_ID = "1beTlRqDABXa8amE9pZDz1Z9Q7i_BGCoI"
+FOLDER_ID = "1YKEQ-fRJ8H1-LUyDlCgzT45cJXjDc2n2"
 STATE = Path("suron_uploaded_ids.json")
 WORK = Path("suron_work")
 WORK.mkdir(exist_ok=True)
