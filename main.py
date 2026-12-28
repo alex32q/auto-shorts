@@ -17,12 +17,11 @@ NICHE = (os.getenv("NICHE", "").strip() or "mystery").lower()  # "mystery" ya "f
 CREDITS = []  # Wikimedia photos ke credits (description mein jaate hain)
 
 if NICHE == "mystery":
-    NICHE_TEXT = ("intriguing, TRUE-based mystery topic: ancient and temple mysteries (architecture, archaeology, "
-                  "puzzling engineering, historical riddles) OR eerie documented unsolved mysteries and folklore/legends "
-                  "(horror-flavored mood but NEVER graphic)")
-    NICHE_ANGLE = "mystery/history/archaeology/folklore"
-    EVERGREEN_EX = ("'Why can't anyone explain the Kailasa Temple?', 'What is inside the sealed Vault B?', "
-                    "'Who built the Nazca Lines?'")
+    NICHE_TEXT = ("a Hindi-friendly mix of true Indian and world mysteries, unusual places, historical puzzles, "
+                  "science, nature, space and surprising verifiable facts")
+    NICHE_ANGLE = "mystery/history/archaeology/science/nature/space facts"
+    EVERGREEN_EX = ("'कैलाश मंदिर की वास्तुकला में क्या खास है?', 'समुद्र का पानी नमकीन क्यों है?', "
+                    "'अंतरिक्ष में आवाज़ क्यों नहीं सुनाई देती?'")
     NICHE_RULES = (
         "- ACCURACY: clearly separate what is KNOWN (documented/archaeological), what is LEGEND or folklore "
         "(say 'Legend says...'), and what is THEORY (say 'Some researchers suggest...' or 'Nobody knows'). "
