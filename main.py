@@ -1,4 +1,4 @@
-"""US-audience facts Shorts auto-maker: script -> voice -> video -> YouTube upload (private)."""
+"""Hindi mystery and amazing-facts Shorts auto-maker."""
 import os, sys, re, json, random, subprocess, textwrap, asyncio, pathlib, datetime
 import requests
 
@@ -11,7 +11,7 @@ GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 PEXELS_KEY = os.getenv("PEXELS_API_KEY", "").strip()
 PIXABAY_KEY = os.getenv("PIXABAY_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-flash-latest"
-VOICE = os.getenv("VOICE", "").strip() or "en-US-AriaNeural"
+VOICE = os.getenv("VOICE", "").strip() or "hi-IN-SwaraNeural"
 PRIVACY = os.getenv("PRIVACY", "").strip() or "private"
 NICHE = (os.getenv("NICHE", "").strip() or "mystery").lower()  # "mystery" ya "facts"
 CREDITS = []  # Wikimedia photos ke credits (description mein jaate hain)
@@ -53,7 +53,8 @@ def check_secrets():
 
 
 def find_font():
-    for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    for p in ["/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
               "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
               "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"]:
@@ -79,10 +80,10 @@ def run(cmd):
 
 # ---------- 1. Script ----------
 def get_trends():
-    """Google Trends US ke 10 trending searches (public RSS, key nahi chahiye). Fail ho to []"""
+    """Google Trends India ke 10 trending searches (public RSS, key nahi chahiye). Fail ho to []"""
     try:
         import xml.etree.ElementTree as ET
-        r = requests.get("https://trends.google.com/trending/rss?geo=US",
+        r = requests.get("https://trends.google.com/trending/rss?geo=IN",
                          headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
         r.raise_for_status()
         root = ET.fromstring(r.content)
@@ -117,7 +118,7 @@ def make_script():
     ) or "not available today"
     if trends:
         topic_rule = (
-            f"Google Trends US right now: {trend_text}\n"
+            f"Google Trends India right now: {trend_text}\n"
             "TOPIC CHOICE: if one of these trends can be tied to a TRUE, verifiable " + NICHE_ANGLE +
             " angle, build the video on that angle and put the trend keyword in the title and tags. "
             "IMPORTANT: make the facts timeless, so the video is still useful and interesting a year from now "
@@ -133,21 +134,21 @@ def make_script():
         "Put that exact searchable question or phrase in the title. The facts must stay true for years. "
         "Never make a video you are not confident is accurate.\n"
     )
-    prompt = f"""You are a YouTube Shorts scriptwriter for a US audience. Pick one {NICHE_TEXT}.
+    prompt = f"""You are an expert Hindi YouTube Shorts scriptwriter for viewers in India. Pick one {NICHE_TEXT}.
 Do not repeat these topics: {used}
 
 {topic_rule}
 
 Rules:
-- Language: casual, conversational American English. Use US units (miles, Fahrenheit, dollars) when natural.
-- HOOK (most important): scene 1 narration is max 12 words and must stop the scroll in 2 seconds. Start with a shocking claim, a number, or a "you've been lied to" style contradiction. NEVER start with greetings, "Did you know", "Today", or "In this video". Tease a payoff that is revealed only near the end (open loop).
-- Pacing: total narration 95-115 words (about 35-45 seconds), split into 9 to 11 SHORT scenes of 8-14 words, ONE idea per scene. No filler, every line must add a new fact or twist.
-- Ending: the second-last scene delivers the payoff. The LAST scene is a short CTA (max 8 words) giving a reason to follow or a comment question, e.g. "Follow for a new wild fact daily." or "Which fact shocked you most?" Vary the wording each time. Never say "like and subscribe".
+- Language: natural, simple conversational Hindi (देवनागरी script only). Write for Indian viewers. Use familiar Indian context and metric units.
+- HOOK: first scene must be a short, surprising Hindi question or statement that grabs attention in 2 seconds. Do not start with नमस्कार, क्या आप जानते हैं, आज हम, or इस वीडियो में. Create curiosity and reveal the answer near the end.
+- Pacing: total narration 58-68 Hindi words for about 30 seconds, split into exactly 8 short scenes. Keep each line brief, one idea per scene, no filler.
+- Ending: second-last scene gives the answer/payoff. Last scene is a natural Hindi CTA (max 7 words), preferably a specific comment question or follow prompt. Vary it; do not repeat the same CTA every time.
 {NICHE_RULES}- Only include facts you are highly confident are correct. No doubtful claims, no made-up statistics.
 - Each scene has 'real_photo_query': the exact name of the REAL place/object/site shown (e.g. 'Kailasa Temple Ellora', 'Nazca Lines'), or an empty string if the scene is abstract. It is used to find a real copyright-free photo.
 - Each scene has 'image_prompt': a vivid English description (15-25 words) of ONE concrete, photorealistic, cinematic vertical image that literally shows what that scene says (subject, setting, lighting). No text, no logos, no real named people, no celebrity faces.
 - Each scene also has 'keywords': 3 stock-video search phrases (1-3 words, concrete things, specific to generic) as backup.
-- Title: max 70 characters, curiosity-driven, no clickbait lies. Description: first line is a question that makes people comment, then 1-2 lines, then 3-5 hashtags. Tags: English.
+- Title: Hindi, max 70 characters, specific and curiosity-driven without false clickbait. Description in Hindi; first line asks a relevant question, then 1-2 short lines and 3-5 hashtags. Tags may be Hindi or English search phrases.
 
 Return ONLY JSON in this format:
 {{"topic": "...", "trend_used": "trend name or none", "title": "...", "description": "...", "tags": ["..."],
@@ -203,7 +204,7 @@ def make_voice(text, path):
         print("edge-tts fail, gTTS backup use ho raha hai:", e)
         try:
             from gtts import gTTS
-            gTTS(text, lang="en", tld="us").save(str(path))
+            gTTS(text, lang="hi", tld="co.in").save(str(path))
         except Exception as e2:
             die(f"Voice dono tareeke se fail: {e2}")
 
@@ -407,7 +408,7 @@ def upload(video, data):
         "snippet": {"title": data["title"][:100],
                     "description": data.get("description", "") + "\n\n#Shorts",
                     "tags": data.get("tags", [])[:15], "categoryId": "27",
-                    "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+                    "defaultLanguage": "hi", "defaultAudioLanguage": "hi"},
         "status": build_status(),
     }
     try:
@@ -444,8 +445,10 @@ def main():
     lst = WORK / "list.txt"
     lst.write_text("".join(f"file '{p.name}'\n" for p in scenes))
     final = WORK / "final.mp4"
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(final)])
-    print("Video length:", round(duration(final), 1), "sec")
+    joined = WORK / "joined.mp4"
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
+    run(["ffmpeg", "-y", "-i", str(joined), "-vf", "tpad=stop_mode=clone:stop_duration=30", "-af", "apad", "-t", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-c:a", "aac", "-b:a", "128k", str(final)])
+    print("Final video length:", round(duration(final), 1), "sec (target 30)")
     if CREDITS:
         data["description"] = data.get("description", "") + "\n\nImage credits: " + "; ".join(dict.fromkeys(CREDITS))[:900]
     upload(final, data)
