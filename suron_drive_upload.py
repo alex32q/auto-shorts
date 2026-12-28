@@ -94,11 +94,21 @@ def audio_ai_details(audio_path):
         print("AI audio analysis unavailable; using filename fallback:", str(e)[:300])
     return None
 
-def choose_title(filename, details):
+def choose_title(audio_path, details):
     if details and details.get("song_title"):
         return details["song_title"]
-    name = clean_filename(filename)
-    return name[:90] or "Suron Ka Safar - Original Song"
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format_tags=title",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
+            capture_output=True, text=True, check=True
+        )
+        embedded = result.stdout.strip()
+        if embedded:
+            return embedded[:90]
+    except Exception:
+        pass
+    return "Suron Ka Safar - New Song"
 
 def make_thumbnail(title, mood, path):
     W, H = 1280, 720
@@ -170,7 +180,7 @@ def main():
             while not finished:
                 _, finished = downloader.next_chunk()
         details = audio_ai_details(audio)
-        title = choose_title(f["name"], details)
+        title = choose_title(audio, details)
         mood = details.get("mood", "A soulful musical journey") if details else "A soulful musical journey"
         thumb = WORK / (f["id"] + ".jpg")
         video = WORK / (f["id"] + ".mp4")
