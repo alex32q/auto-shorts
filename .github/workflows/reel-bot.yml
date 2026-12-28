@@ -1,4 +1,4 @@
-```yaml
+
 name: Reel Bot
 
 on:
@@ -68,4 +68,3 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           PYTHONUNBUFFERED: "1"
         run: python -u main.py
-```
