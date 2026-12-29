@@ -84,11 +84,30 @@ def value_for(param):
         return None
     if "audio_code" in n or "instruction" in n:
         return ""
-    if param.get("parameter_has_default", False):
-        return param.get("parameter_default")
+    # Gradio dropdowns may expose their allowed values in the UI config rather
+    # than the Python type schema. Never submit an empty value to a constrained dropdown.
+    comp = (param.get("component") or "").lower()
+    choices = param.get("choices") or []
+    choice_values = []
+    for choice in choices:
+        if isinstance(choice, (list, tuple)) and len(choice) >= 2:
+            choice_values.append(choice[1])
+        elif isinstance(choice, dict):
+            choice_values.append(choice.get("value", choice.get("label")))
+        else:
+            choice_values.append(choice)
+    choice_values = [v for v in choice_values if v is not None]
+    default = param.get("parameter_default")
+    if param.get("parameter_has_default", False) and default not in ("", None):
+        if not choice_values or default in choice_values:
+            return default
+    if comp == "dropdown" and choice_values:
+        # Prefer an explicit vocal track for the female-vocal test.
+        if "vocals" in choice_values:
+            return "vocals"
+        return choice_values[0]
     # Only fill otherwise-required values when their schema makes the type clear.
     typ = (param.get("python_type") or {}).get("type", "")
-    comp = (param.get("component") or "").lower()
     if "bool" in typ or comp == "checkbox":
         return False
     if "int" in typ or "float" in typ or comp in ("slider", "number"):
@@ -209,6 +228,7 @@ for index, (p, component_id) in enumerate(zip(params, visible_input_ids)):
     enriched["parameter_name"] = label
     enriched["label"] = label
     enriched["component"] = component.get("type") or p.get("component")
+    enriched["choices"] = props.get("choices") or props.get("options") or []
     if "value" in props and not enriched.get("parameter_has_default"):
         enriched["parameter_has_default"] = True
         enriched["parameter_default"] = props.get("value")
