@@ -7,44 +7,35 @@ SPACE = "ACE-Music/Ace-Step-v1.5"
 OUT = Path("music_test")
 OUT.mkdir(exist_ok=True)
 
-LYRICS = """[Intro]
-हे हे हे, आ हां हां हां
+def load_queued_lyrics():
+    import csv
+    queue = Path("suron_queue/songs.csv")
+    lyrics_dir = Path("suron_queue/lyrics").resolve()
+    with queue.open(newline="", encoding="utf-8-sig") as handle:
+        rows = list(csv.DictReader(handle))
+    for row in rows:
+        if (row.get("rights_confirmed") or "").strip().lower() not in {"yes", "true", "1", "confirmed"}:
+            continue
+        if not (row.get("license_note") or "").strip():
+            continue
+        title = (row.get("song_title") or "").strip()
+        filename = (row.get("lyrics_file") or "").strip()
+        if not title or not filename:
+            continue
+        lyric_path = (lyrics_dir / filename).resolve()
+        if lyrics_dir not in lyric_path.parents or not lyric_path.is_file():
+            continue
+        lyrics = lyric_path.read_text(encoding="utf-8-sig").strip()
+        if len(lyrics) < 100:
+            raise RuntimeError(f"Lyrics file is too short: {lyric_path}")
+        print("Using queued original song:", title)
+        return title, lyrics
+    raise RuntimeError("No authorized song with a valid lyrics file found in suron_queue/songs.csv.")
 
-[मुखड़ा]
-मेरे महबूब क़यामत होगी
-आज रुसवा तेरी गलियों में मोहब्बत होगी
-मेरी नज़रें तो गिला करती हैं
-तेरे दिल को भी सनम तुझसे शिकायत होगी
-मेरे महबूब
-
-[अंतरा 1]
-तेरी गली मैं आता सनम
-नगमा वफ़ा का गाता सनम
-तुझसे सुना ना जाता सनम
-फिर आज इधर आया हूँ मगर
-ये कहने मैं दीवाना
-ख़त्म बस आज ये वहशत होगी
-आज रुसवा तेरी गलियों में मोहब्बत होगी
-मेरे महबूब
-
-[अंतरा 2]
-मेरी तरह तू आहें भरे
-तू भी किसी से प्यार करे
-और रहे वो तुझसे परे
-तूने ओ सनम ढायें हैं सितम
-तो ये तू भूल न जाना
-के ना तुझपे भी इनायत होगी
-आज रुसवा तेरी गलियों में मोहब्बत होगी
-
-[मुखड़ा दोहराव]
-मेरे महबूब क़यामत होगी
-आज रुसवा तेरी गलियों में मोहब्बत होगी
-मेरी नज़रें तो गिला करती हैं
-तेरे दिल को भी सनम तुझसे शिकायत होगी
-मेरे महबूब"""
+SONG_TITLE, LYRICS = load_queued_lyrics()
 
 CAPTION = (
-    "Classic Hindi romantic film song, expressive solo female lead singer "
+    "Original Hindi romantic song, expressive solo female lead singer "
     "clearly singing the supplied Hindi lyrics, warm natural female playback "
     "vocals, emotional longing, memorable melodic refrain, lush orchestral "
     "strings, piano, acoustic guitar, gentle tabla and dholak, cinematic "
@@ -247,7 +238,7 @@ save_json("selected_request_summary.json", {
     "instrumental": False
 })
 
-print("Submitting 5-minute Hindi female-vocal test (no YouTube upload)...")
+print(f"Submitting 5-minute Hindi female-vocal test for: {SONG_TITLE} (no YouTube upload)...")
 result = client.predict(api_name=api_name, **kwargs)
 save_json("generation_response.json", result)
 audio = find_audio(result)
